@@ -369,6 +369,7 @@ document.getElementById("checkout-form")
         total,
         entries
       });
+      
       if (typeof window.refreshSalesReport === "function") {
         await window.refreshSalesReport();
       }
