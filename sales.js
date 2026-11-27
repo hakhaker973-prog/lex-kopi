@@ -116,7 +116,7 @@ async function renderSales() {
   document.getElementById("sales-profit").textContent = rupiahSales(totalSales - totalExpenses);
   document.getElementById("sales-count").textContent = String(dailyOrders.length);
 
- document.getElementById("sales-history").innerHTML =
+  document.getElementById("sales-history").innerHTML =
     dailyOrders.map(order => {
       const time = new Date(order.created_at).toLocaleTimeString("id-ID", {
         hour: "2-digit",
@@ -129,11 +129,9 @@ async function renderSales() {
         ? `Makan di tempat${order.table_number ? ` · ${order.table_number}` : ""}`
         : "Bungkus / Bawa pulang";
 
-      // --- TARUH DI SINI ---
       const aksiHtml = order.status === "completed"
         ? "<span>Selesai</span>"
         : `<button type="button" data-complete-order="${escapeSales(order.id)}">Selesai</button>`;
-      // --------------------
 
       return `
         <tr>
@@ -150,7 +148,7 @@ async function renderSales() {
       `;
     }).join("") ||
     '<tr><td colspan="6">Belum ada penjualan pada tanggal ini.</td></tr>';
-  
+
   document.getElementById("expense-history").innerHTML =
     autoExpenses.length > 0
       ? autoExpenses.map(exp => {
@@ -171,11 +169,38 @@ async function renderSales() {
       : "<p>Belum ada pengeluaran otomatis pada tanggal ini.</p>";
 }
 
-window.refreshSalesReport = renderSales;
-
-if (salesFilterDate && !salesFilterDate.value) {
-  salesFilterDate.value = getLocalDateString();
+if (salesFilterDate) {
+  if (!salesFilterDate.value) {
+    salesFilterDate.value = getLocalDateString();
+  }
+  salesFilterDate.addEventListener("change", renderSales);
 }
-salesFilterDate?.addEventListener("change", renderSales);
 
+window.refreshSalesReport = renderSales;
 renderSales();
+
+document.getElementById("sales-history")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-complete-order]");
+  if (!button) return;
+
+  const orderId = Number(button.dataset.completeOrder);
+  if (!orderId) return;
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+
+  const { error } = await supabase
+    .from("orders")
+    .update({ status: "completed" })
+    .eq("id", orderId);
+
+  if (error) {
+    console.error("Gagal mengonfirmasi pesanan:", error);
+    alert("Gagal mengubah status pesanan: " + error.message);
+    button.disabled = false;
+    button.textContent = "Selesai";
+    return;
+  }
+
+  await renderSales();
+});
