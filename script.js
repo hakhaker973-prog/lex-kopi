@@ -7,6 +7,7 @@ const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+
 /*
   LEX KOPI — katalog dan keranjang sederhana.
   PENTING: ganti nomor di bawah dengan nomor WhatsApp LEX KOPI.
@@ -51,7 +52,7 @@ const cartItems = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 
 function rupiah(value) {
-  return new Intl.NumberFormat("id-ID", {style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value);
+  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 }
 
 function visualFor(product) {
@@ -138,30 +139,30 @@ function renderCart() {
   }
 
   cartItems.innerHTML = entries.map(([id, quantity]) => {
-  const product = products.find(item => item.id === id);
-  const stock = Number(product.stock) || 0;
+    const product = products.find(item => item.id === id);
+    const stock = Number(product.stock) || 0;
 
-  return `<div class="cart-row">
-    <div>
-      <div class="cart-row-name">${product.name}</div>
-      <div class="cart-row-price">
-        ${rupiah(product.price)} × ${quantity} =
-        <strong>${rupiah(product.price * quantity)}</strong>
+    return `<div class="cart-row">
+      <div>
+        <div class="cart-row-name">${product.name}</div>
+        <div class="cart-row-price">
+          ${rupiah(product.price)} × ${quantity} =
+          <strong>${rupiah(product.price * quantity)}</strong>
+        </div>
       </div>
-    </div>
 
-    <div class="quantity-control" aria-label="Jumlah ${product.name}">
-      <button data-change="${id}" data-delta="-1"
-        aria-label="Kurangi ${product.name}">−</button>
+      <div class="quantity-control" aria-label="Jumlah ${product.name}">
+        <button data-change="${id}" data-delta="-1"
+          aria-label="Kurangi ${product.name}">−</button>
 
-      <span>${quantity}</span>
+        <span>${quantity}</span>
 
-      <button data-change="${id}" data-delta="1"
-        aria-label="Tambah ${product.name}"
-        ${quantity >= stock ? "disabled" : ""}>+</button>
-    </div>
-  </div>`;
-}).join("");
+        <button data-change="${id}" data-delta="1"
+          aria-label="Tambah ${product.name}"
+          ${quantity >= stock ? "disabled" : ""}>+</button>
+      </div>
+    </div>`;
+  }).join("");
 }
 
 productGrid.addEventListener("click", event => {
@@ -259,9 +260,55 @@ function updateOrderType() {
 orderTypeSelect.addEventListener("change", updateOrderType);
 updateOrderType();
 
-// Memproses pesanan ke WhatsApp.
+// Simpan pesanan & rincian item ke Supabase sebelum buka WhatsApp
+async function simpanPesananKeSupabase({ customerName, whatsapp, dbOrderType, tableNumber, notes, total, entries }) {
+  const { data: createdOrder, error: orderError } = await supabase
+    .from("orders")
+    .insert({
+      customer_name: customerName,
+      whatsapp: whatsapp || "-",
+      order_type: dbOrderType, // 'dine_in' atau 'takeaway'
+      table_number: dbOrderType === "dine_in" ? tableNumber : null,
+      notes: notes || null,
+      subtotal: total,
+      total: total,
+      status: "pending"
+    })
+    .select("id")
+    .single();
+
+  if (orderError) {
+    throw orderError;
+  }
+
+  const orderItemsRows = entries.map(([id, quantity]) => {
+    const product = products.find(item => item.id === id);
+    const price = Number(product.price) || 0;
+    const qty = Number(quantity) || 1;
+    return {
+      order_id: createdOrder.id,
+      product_id: product.id ?? null,
+      product_name: product.name,
+      price,
+      quantity: qty,
+      subtotal: price * qty
+    };
+  });
+
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .insert(orderItemsRows);
+
+  if (itemsError) {
+    throw itemsError;
+  }
+
+  return createdOrder.id;
+}
+
+// Memproses pesanan ke Supabase lalu ke WhatsApp.
 document.getElementById("checkout-form")
-  .addEventListener("submit", event => {
+  .addEventListener("submit", async event => {
     event.preventDefault();
 
     if (cart.size === 0) {
@@ -275,7 +322,9 @@ document.getElementById("checkout-form")
     const customerName = document
       .getElementById("customer-name").value.trim();
 
+    const whatsappInput = document.getElementById("customer-wa")?.value.trim() || "-";
     const orderType = orderTypeSelect.value;
+    const dbOrderType = orderType === "Dine-in" ? "dine_in" : "takeaway";
     const tableNumber = tableNumberSelect.value;
     const notes = document
       .getElementById("order-notes").value.trim();
@@ -291,6 +340,12 @@ document.getElementById("checkout-form")
       return;
     }
 
+    if (!/^\d{8,15}$/.test(WHATSAPP_NUMBER)) {
+      document.getElementById("config-warning").hidden = false;
+      alert("Nomor WhatsApp tidak valid. Periksa kembali nomor kedai.");
+      return;
+    }
+
     const entries = [...cart.entries()];
 
     const total = entries.reduce((sum, [id, quantity]) => {
@@ -298,8 +353,33 @@ document.getElementById("checkout-form")
       return sum + product.price * quantity;
     }, 0);
 
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+    }
+
+    let orderId = null;
+    try {
+      orderId = await simpanPesananKeSupabase({
+        customerName,
+        whatsapp: whatsappInput,
+        dbOrderType,
+        tableNumber,
+        notes,
+        total,
+        entries
+      });
+    } catch (err) {
+      console.error("Gagal menyimpan pesanan ke Supabase:", err);
+      alert("Pesanan gagal dicatat ke database: " + (err.message || err));
+      if (submitBtn) submitBtn.disabled = false;
+      return;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+
     const lines = [
-      "Halo LEX KOPI, saya ingin memesan:",
+      `Halo LEX KOPI, saya ingin memesan${orderId ? ` (#${orderId})` : ""}:`,
       "",
       `Jenis pesanan: ${
         orderType === "Dine-in"
@@ -325,12 +405,6 @@ document.getElementById("checkout-form")
       "Mohon konfirmasi pesanan saya. Terima kasih!"
     ];
 
-    if (!/^\d{8,15}$/.test(WHATSAPP_NUMBER)) {
-      document.getElementById("config-warning").hidden = false;
-      alert("Nomor WhatsApp tidak valid. Periksa kembali nomor kedai.");
-      return;
-    }
-
     const url =
       `https://wa.me/${WHATSAPP_NUMBER}?text=${
         encodeURIComponent(lines.join("\n"))
@@ -338,5 +412,6 @@ document.getElementById("checkout-form")
 
     window.open(url, "_blank", "noopener,noreferrer");
   });
+
 document.getElementById("current-year").textContent = new Date().getFullYear();
 loadProducts();
