@@ -109,7 +109,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 // ==========================
 
 document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     document.querySelectorAll(".nav-btn").forEach(item =>
       item.classList.remove("active")
     );
@@ -121,6 +121,10 @@ document.querySelectorAll(".nav-btn").forEach(button => {
     );
 
     $(`page-${button.dataset.page}`).hidden = false;
+
+    if (button.dataset.page === "sales" && typeof window.refreshSalesReport === "function") {
+      await window.refreshSalesReport();
+    }
   });
 });
 
@@ -135,6 +139,10 @@ async function loadDashboard() {
   ]);
 
   updateStats();
+
+  if (typeof window.refreshSalesReport === "function") {
+    await window.refreshSalesReport();
+  }
 }
 
 // ==========================
@@ -353,6 +361,10 @@ $("order-list").addEventListener("change", async event => {
   }
 
   await loadOrders();
+
+  if (typeof window.refreshSalesReport === "function") {
+    await window.refreshSalesReport();
+  }
 });
 
 $("order-list").addEventListener("click", async event => {
