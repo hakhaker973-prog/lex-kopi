@@ -46,6 +46,7 @@
         <button class="nav-btn active" data-page="overview">Ringkasan</button>
         <button class="nav-btn" data-page="products">Produk</button>
         <button class="nav-btn" data-page="orders">Pesanan</button>
+        <button class="nav-btn" data-page="sales">Buku Penjualan</button>
       </nav>
 
       <section id="page-overview" class="admin-page-section">
@@ -157,9 +158,66 @@
           <p id="order-message"></p>
         </div>
       </section>
+
+      <section id="page-sales" class="admin-page-section" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Buku Penjualan Harian</h2>
+            <p>Rekap penjualan, modal otomatis, dan riwayat transaksi.</p>
+          </div>
+          <button type="button" id="print-sales-report" class="secondary-btn" onclick="window.print()">Cetak laporan</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Total penjualan</span>
+            <strong id="sales-total">Rp0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Total pengeluaran</span>
+            <strong id="expense-total">Rp0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Selisih penjualan</span>
+            <strong id="sales-profit">Rp0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Jumlah transaksi</span>
+            <strong id="sales-count">0</strong>
+          </article>
+        </div>
+
+        <div class="admin-panel">
+          <h3>Riwayat transaksi</h3>
+          <label for="sales-filter-date">Lihat laporan tanggal</label>
+          <input type="date" id="sales-filter-date">
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Pesanan</th>
+                  <th>Jenis</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sales-history"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-panel">
+          <h3>Riwayat pengeluaran otomatis</h3>
+          <div id="expense-history"></div>
+        </div>
+      </section>
     </section>
   </main>
 
+  <script type="module" src="sales.js"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>
