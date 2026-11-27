@@ -322,7 +322,7 @@ document.getElementById("checkout-form")
     const customerName = document
       .getElementById("customer-name").value.trim();
 
-    const whatsappInput = document.getElementById("customer-wa")?.value.trim() || "-";
+    const whatsappInput = document.getElementById("customer-whatsapp")?.value.trim() || "-";
     const orderType = orderTypeSelect.value;
     const dbOrderType = orderType === "Dine-in" ? "dine_in" : "takeaway";
     const tableNumber = tableNumberSelect.value;
