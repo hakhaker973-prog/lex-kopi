@@ -116,7 +116,7 @@ async function renderSales() {
   document.getElementById("sales-profit").textContent = rupiahSales(totalSales - totalExpenses);
   document.getElementById("sales-count").textContent = String(dailyOrders.length);
 
-  document.getElementById("sales-history").innerHTML =
+ document.getElementById("sales-history").innerHTML =
     dailyOrders.map(order => {
       const time = new Date(order.created_at).toLocaleTimeString("id-ID", {
         hour: "2-digit",
@@ -129,6 +129,12 @@ async function renderSales() {
         ? `Makan di tempat${order.table_number ? ` · ${order.table_number}` : ""}`
         : "Bungkus / Bawa pulang";
 
+      // --- TARUH DI SINI ---
+      const aksiHtml = order.status === "completed"
+        ? "<span>Selesai</span>"
+        : `<button type="button" data-complete-order="${escapeSales(order.id)}">Selesai</button>`;
+      // --------------------
+
       return `
         <tr>
           <td>${escapeSales(time)}</td>
@@ -139,12 +145,12 @@ async function renderSales() {
           <td>${escapeSales(jenisText)}</td>
           <td>${escapeSales(order.status)}</td>
           <td>${rupiahSales(order.total)}</td>
-          <td>-</td>
+          <td>${aksiHtml}</td>
         </tr>
       `;
     }).join("") ||
     '<tr><td colspan="6">Belum ada penjualan pada tanggal ini.</td></tr>';
-
+  
   document.getElementById("expense-history").innerHTML =
     autoExpenses.length > 0
       ? autoExpenses.map(exp => {
