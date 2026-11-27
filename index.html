@@ -121,66 +121,69 @@
     </section>
   </main>
 <section class="sales-section section-wrap" id="laporan">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">ADMIN KEDAI</p>
-      <h2>Buku <em>penjualan harian.</em></h2>
-    </div>
-    <button type="button" onclick="window.print()">
-      Cetak laporan
-    </button>
-  </div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ADMIN KEDAI</p>
+          <h2>Buku <em>penjualan harian.</em></h2>
+        </div>
+        <button type="button" onclick="window.print()">
+          Cetak laporan
+        </button>
+      </div>
 
-  <div class="sales-summary">
-    <div class="sales-card">
-      <span>Total penjualan</span>
-      <strong id="sales-total">Rp0</strong>
-    </div>
-    <div class="sales-card">
-      <span>Total pengeluaran</span>
-      <strong id="expense-total">Rp0</strong>
-    </div>
-    <div class="sales-card">
-      <span>Selisih penjualan</span>
-      <strong id="sales-profit">Rp0</strong>
-    </div>
-    <div class="sales-card">
-      <span>Jumlah transaksi</span>
-      <strong id="sales-count">0</strong>
-    </div>
-  </div>
+      <div class="sales-summary">
+        <div class="sales-card">
+          <span>Total penjualan</span>
+          <strong id="sales-total">Rp0</strong>
+        </div>
+        <div class="sales-card">
+          <span>Total pengeluaran</span>
+          <strong id="expense-total">Rp0</strong>
+        </div>
+        <div class="sales-card">
+          <span>Selisih penjualan</span>
+          <strong id="sales-profit">Rp0</strong>
+        </div>
+        <div class="sales-card">
+          <span>Jumlah transaksi</span>
+          <strong id="sales-count">0</strong>
+        </div>
+      </div>
 
-  <div class="sales-panel">
-    <h3>Riwayat transaksi</h3>
-    <label for="sales-filter-date">Lihat laporan tanggal</label>
-    <input type="date" id="sales-filter-date">
+      <div class="sales-panel">
+        <h3>Riwayat transaksi</h3>
+        <label for="sales-filter-date">Lihat laporan tanggal</label>
+        <input type="date" id="sales-filter-date">
 
-    <div class="sales-table-wrap">
-      <table class="sales-table">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Pesanan</th>
-            <th>Jenis</th>
-            <th>Pembayaran</th>
-            <th>Total</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="sales-history"></tbody>
-      </table>
-    </div>
+        <div class="sales-table-wrap">
+          <table class="sales-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Pesanan</th>
+                <th>Jenis</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="sales-history"></tbody>
+          </table>
+        </div>
 
-    <h3>Riwayat pengeluaran</h3>
-    <div id="expense-history"></div>
-  </div>
-</section>
+        <h3>Riwayat pengeluaran otomatis</h3>
+        <div id="expense-history"></div>
+      </div>
+    </section>
+  </main>
+
   <footer class="site-footer">
     <a class="footer-brand" href="#">LEX KOPI<span>®</span></a>
     <p>Teman baik untuk setiap jeda.</p>
     <small>© <span id="current-year"></span> LEX KOPI. Dibuat dengan ☕</small>
   </footer>
- <script type="module" src="script.js"></script>
-<script src="sales.js"></script>
+
+  <script type="module" src="script.js"></script>
+  <script type="module" src="sales.js"></script>
 </body>
 </html>
