@@ -369,6 +369,9 @@ document.getElementById("checkout-form")
         total,
         entries
       });
+      if (typeof window.refreshSalesReport === "function") {
+        await window.refreshSalesReport();
+      }
     } catch (err) {
       console.error("Gagal menyimpan pesanan ke Supabase:", err);
       alert("Pesanan gagal dicatat ke database: " + (err.message || err));
