@@ -151,61 +151,6 @@
   </div>
 
   <div class="sales-panel">
-    <h3>Catat penjualan</h3>
-    <form id="sales-form">
-      <label for="sales-date">Tanggal transaksi</label>
-      <input type="date" id="sales-date" required>
-
-      <label for="sales-name">Nama pelanggan / nomor pesanan</label>
-      <input id="sales-name" type="text"
-        placeholder="Contoh: Andi / Pesanan 001" required>
-
-      <label for="sales-type">Jenis pesanan</label>
-      <select id="sales-type" required>
-        <option value="Dine-in">Makan di tempat</option>
-        <option value="Takeaway">Bungkus / Bawa pulang</option>
-      </select>
-
-      <label for="sales-description">Rincian menu</label>
-      <textarea id="sales-description"
-        placeholder="Contoh: 2 Kopi Susu, 1 Roti Bakar"
-        required></textarea>
-
-      <label for="sales-amount">Total pembayaran (Rp)</label>
-      <input id="sales-amount" type="number"
-        min="1" step="1" placeholder="Contoh: 51000" required>
-
-      <label for="sales-payment">Metode pembayaran</label>
-      <select id="sales-payment" required>
-        <option value="Tunai">Tunai</option>
-        <option value="QRIS">QRIS</option>
-        <option value="Transfer">Transfer</option>
-        <option value="Lainnya">Lainnya</option>
-      </select>
-
-      <button type="submit">Simpan penjualan</button>
-    </form>
-  </div>
-
-  <div class="sales-panel">
-    <h3>Catat pengeluaran</h3>
-    <form id="expense-form">
-      <label for="expense-date">Tanggal pengeluaran</label>
-      <input type="date" id="expense-date" required>
-
-      <label for="expense-description">Keterangan pengeluaran</label>
-      <input id="expense-description" type="text"
-        placeholder="Contoh: Pembelian susu dan gula" required>
-
-      <label for="expense-amount">Jumlah pengeluaran (Rp)</label>
-      <input id="expense-amount" type="number"
-        min="1" step="1" placeholder="Contoh: 150000" required>
-
-      <button type="submit">Simpan pengeluaran</button>
-    </form>
-  </div>
-
-  <div class="sales-panel">
     <h3>Riwayat transaksi</h3>
     <label for="sales-filter-date">Lihat laporan tanggal</label>
     <input type="date" id="sales-filter-date">
