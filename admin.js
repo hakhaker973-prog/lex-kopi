@@ -9,6 +9,8 @@ const supabase = createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
+const BUCKET_NAME = "foto-product-lex-kopi";
+
 const $ = id => document.getElementById(id);
 
 const loginSection = $("admin-login");
@@ -18,6 +20,7 @@ const loginMessage = $("login-message");
 
 let products = [];
 let orders = [];
+let currentImageUrl = "";
 
 const rupiah = value =>
   new Intl.NumberFormat("id-ID", {
@@ -184,60 +187,107 @@ function renderProducts() {
   `;
 }
 
+async function uploadProductImage(file) {
+  const ext = (file.name.split(".").pop() || "jpg")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  const filePath = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET_NAME)
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (uploadError) {
+    throw new Error("Gagal mengunggah foto: " + uploadError.message);
+  }
+
+  const { data } = supabase.storage
+    .from(BUCKET_NAME)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
 $("product-form").addEventListener("submit", async event => {
   event.preventDefault();
 
   const id = $("product-id").value;
+  const imageFile = $("product-image").files?.[0] || null;
 
-  const product = {
-    name: $("product-name").value.trim(),
-    price: Number($("product-price").value),
-    category: $("product-category").value.trim(),
-    stock: Number($("product-stock").value),
-    image_url: $("product-image").value.trim(),
-    description: $("product-description").value.trim()
-  };
+  const name = $("product-name").value.trim();
+  const price = Number($("product-price").value);
+  const category = $("product-category").value.trim();
+  const stock = Number($("product-stock").value);
+  const description = $("product-description").value.trim();
 
   if (
-    !product.name ||
-    !product.category ||
-    !Number.isFinite(product.price) ||
-    product.price < 0 ||
-    !Number.isInteger(product.stock) ||
-    product.stock < 0
+    !name ||
+    !category ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
   ) {
     $("product-message").textContent = "Periksa kembali data produk.";
     return;
   }
 
-  try {
-    new URL(product.image_url);
-    if (!["https:", "http:"].includes(new URL(product.image_url).protocol)) {
-      throw new Error();
-    }
-  } catch {
-    $("product-message").textContent = "URL gambar tidak valid.";
+  if (!id && !imageFile) {
+    $("product-message").textContent = "Silakan pilih file foto produk terlebih dahulu.";
+    return;
+  }
+
+  if (imageFile && !imageFile.type.startsWith("image/")) {
+    $("product-message").textContent = "File yang dipilih harus berupa gambar.";
+    return;
+  }
+
+  if (imageFile && imageFile.size > 5 * 1024 * 1024) {
+    $("product-message").textContent = "Ukuran foto maksimal 5 MB.";
     return;
   }
 
   $("save-product").disabled = true;
-  $("product-message").textContent = "Menyimpan produk...";
+  $("product-message").textContent = imageFile ? "Mengunggah foto..." : "Menyimpan produk...";
 
-  const result = id
-    ? await supabase.from("product-lex-kopi").update(product).eq("id", id)
-    : await supabase.from("product-lex-kopi").insert(product);
+  try {
+    let imageUrl = currentImageUrl;
 
-  $("save-product").disabled = false;
+    if (imageFile) {
+      imageUrl = await uploadProductImage(imageFile);
+      $("product-message").textContent = "Menyimpan data produk...";
+    }
 
-  if (result.error) {
-    $("product-message").textContent = result.error.message;
-    return;
+    const product = {
+      name,
+      price,
+      category,
+      stock,
+      image_url: imageUrl,
+      description
+    };
+
+    const result = id
+      ? await supabase.from("product-lex-kopi").update(product).eq("id", id)
+      : await supabase.from("product-lex-kopi").insert(product);
+
+    if (result.error) {
+      $("product-message").textContent = result.error.message;
+      return;
+    }
+
+    $("product-message").textContent = "Produk berhasil disimpan.";
+    resetProductForm();
+    await loadProducts();
+    updateStats();
+  } catch (err) {
+    $("product-message").textContent = err.message || "Terjadi kesalahan saat menyimpan produk.";
+  } finally {
+    $("save-product").disabled = false;
   }
-
-  $("product-message").textContent = "Produk berhasil disimpan.";
-  resetProductForm();
-  await loadProducts();
-  updateStats();
 });
 
 $("product-list").addEventListener("click", async event => {
@@ -253,8 +303,9 @@ $("product-list").addEventListener("click", async event => {
     $("product-price").value = product.price || 0;
     $("product-category").value = product.category || "";
     $("product-stock").value = product.stock || 0;
-    $("product-image").value = product.image_url || "";
     $("product-description").value = product.description || "";
+    $("product-image").value = "";
+    currentImageUrl = product.image_url || "";
 
     $("product-form-title").textContent = "Edit Produk";
     $("save-product").textContent = "Simpan Perubahan";
@@ -285,6 +336,7 @@ $("product-list").addEventListener("click", async event => {
 function resetProductForm() {
   $("product-form").reset();
   $("product-id").value = "";
+  currentImageUrl = "";
   $("product-form-title").textContent = "Tambah Produk";
   $("save-product").textContent = "Simpan Produk";
   $("cancel-edit").hidden = true;
