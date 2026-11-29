@@ -1,132 +1,404 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5f0">
-  <meta name="description" content="LEX KOPI — kopi favorit, suasana sederhana. Lihat menu dan pesan dengan mudah.">
-  <title>LEX KOPI — Coffee & More</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <title>LEX KOPI | Coffee & More</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="site-header">
-  <a class="brand" href="#" aria-label="LEX KOPI beranda">
-    <span class="brand-mark">L<span>X</span></span>
-    <span class="brand-name">LEX KOPI<small>COFFEE & MORE</small></span>
-  </a>
 
-  <nav aria-label="Navigasi utama">
-    <a href="#menu">Menu</a>
-    <a href="#tentang">Tentang</a>
-    <a href="#pesan">Pesan</a>
-    <a href="admin.html">Admin</a>
-  </nav>
+  <!-- =========================================================
+       1. DASHBOARD UTAMA (PORTAL PILIHAN PEMESAN & ADMIN)
+       ========================================================= -->
+  <section id="home-portal" class="portal-section">
+    <div class="portal-card">
+      <p class="eyebrow">GOOD COFFEE, GOOD MOOD</p>
+      <h1>Temukan jeda favoritmu di <em>LEX KOPI.</em></h1>
+      <p class="portal-desc">
+        Kopi pilihan dan minuman favorit untuk menemani cerita, kerja, atau waktu santaimu.
+      </p>
 
-  <a class="header-cart" href="#pesan" aria-label="Lihat keranjang">
-    Keranjang <span id="header-cart-count">0</span>
-  </a>
-</header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> GOOD COFFEE, GOOD MOOD</p>
-        <h1>Temukan jeda<br>favoritmu di <em>LEX.</em></h1>
-        <p class="hero-description">Kopi pilihan dan minuman favorit untuk menemani cerita, kerja, atau waktu santaimu.</p>
-        <a class="primary-button" href="#menu">Jelajahi menu <span aria-hidden="true">↘</span></a>
-        <div class="hero-note"><span class="note-line"></span> SEDUH • NIKMATI • ULANGI</div>
+      <div class="portal-actions">
+        <button type="button" id="enter-customer-btn" class="cta-btn">
+          Dashboard Pemesan
+        </button>
+        <button type="button" id="enter-admin-btn" class="secondary-btn">
+          Dashboard Admin
+        </button>
       </div>
-      <div class="hero-art" aria-label="Ilustrasi secangkir kopi">
-        <div class="art-circle circle-one"></div><div class="art-circle circle-two"></div>
-        <div class="steam steam-one"></div><div class="steam steam-two"></div>
-        <div class="coffee-cup"><div class="coffee-top"><span>LEX</span></div><div class="cup-body"></div><div class="cup-handle"></div><div class="cup-shadow"></div></div>
-        <div class="art-label label-top">FRESHLY<br>BREWED</div>
-        <div class="art-label label-bottom">EST. WITH<br>GOOD TASTE</div>
-        <span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="menu-section section-wrap" id="menu">
-      <div class="section-heading">
-        <div><p class="eyebrow">PILIHAN HARI INI</p><h2>Menu <em>favorit.</em></h2></div>
+  <!-- =========================================================
+       2. DASHBOARD PEMESAN (TENTANG KEDAI, MENU & KERANJANG)
+       ========================================================= -->
+  <div id="customer-view" hidden>
+    <header class="site-header">
+      <div class="brand-wrap">
+        <span class="brand-badge">L</span>
+        <div>
+          <strong>LEX KOPI</strong>
+          <small>COFFEE &amp; MORE</small>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button type="button" class="nav-link-btn" data-go-portal>Beranda</button>
+        <a href="#tentang">Tentang</a>
+        <a href="#menu">Menu</a>
+        <a href="#keranjang">Keranjang</a>
+        <button type="button" class="nav-link-btn" data-go-admin>Admin</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Tentang Kedai Kopi -->
+      <section id="tentang" class="about-section">
+        <p class="eyebrow">CERITA LEX KOPI</p>
+        <h2>Sederhana dalam gaya, <em>istimewa dalam rasa.</em></h2>
+        <p>
+          LEX KOPI hadir untuk menemani momen kecil yang berarti. Pilih minuman favoritmu,
+          pesan dengan mudah, lalu nikmati harimu.
+        </p>
+      </section>
+
+      <!-- Menu -->
+      <section id="menu" class="menu-section">
+        <p class="eyebrow">PILIHAN HARI INI</p>
+        <h2>Menu <em>favorit.</em></h2>
         <p>Temukan minuman yang pas untuk mood kamu.</p>
-      </div>
-      <div class="menu-tools">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Cari menu..." aria-label="Cari menu"></label>
-        <div class="filter-list" id="filter-list" aria-label="Filter kategori">
-          <button class="filter-button active" data-category="Semua">Semua</button>
-          <button class="filter-button" data-category="Coffee">Coffee</button>
-          <button class="filter-button" data-category="Non-Coffee">Non-Coffee</button>
-          <button class="filter-button" data-category="Snack">Snack</button>
-        </div>
-      </div>
-      <div class="product-grid" id="product-grid" aria-live="polite"></div>
-      <p class="empty-state" id="empty-state" hidden>Menu tidak ditemukan. Coba kata kunci atau kategori lain.</p>
-    </section>
 
-    <section class="about-section" id="tentang">
-      <div class="about-symbol">L<span>X</span></div>
-      <div><p class="eyebrow">CERITA LEX KOPI</p><h2>Sederhana dalam gaya,<br><em>istimewa dalam rasa.</em></h2></div>
-      <p class="about-copy">LEX KOPI hadir untuk menemani momen kecil yang berarti. Pilih minuman favoritmu, pesan dengan mudah, lalu nikmati harimu.</p>
-    </section>
-
-    <section class="order-section section-wrap" id="pesan">
-      <div class="section-heading order-heading">
-        <div><p class="eyebrow">SIAP DINIKMATI?</p><h2>Keranjang <em>kamu.</em></h2></div>
-        <button class="text-button" id="clear-cart">Kosongkan keranjang ↗</button>
-      </div>
-      <div class="order-layout">
-        <div class="cart-panel">
-          <div class="panel-title"><h3>Pesanan</h3><span id="cart-count-label">0 item</span></div>
-          <div id="cart-items" class="cart-items"><div class="cart-empty"><span>＋</span><p>Keranjang masih kosong.</p><small>Tambahkan menu favoritmu dari katalog.</small></div></div>
-          <div class="total-row"><span>Total harga</span><strong id="cart-total">Rp0</strong></div>
+        <div class="menu-toolbar">
+          <input type="search" id="search-menu" placeholder="Cari menu...">
+          <div class="category-filters" id="category-filters">
+            <button type="button" class="filter-btn active" data-category="all">Semua</button>
+            <button type="button" class="filter-btn" data-category="Coffee">Coffee</button>
+            <button type="button" class="filter-btn" data-category="Non-Coffee">Non-Coffee</button>
+            <button type="button" class="filter-btn" data-category="Snack">Snack</button>
+          </div>
         </div>
-        <form class="checkout-panel" id="checkout-form">
+
+        <div id="product-grid" class="menu-grid"></div>
+      </section>
+
+      <!-- Keranjang & Checkout -->
+      <section id="keranjang" class="cart-section">
+        <div class="cart-header">
+          <div>
+            <p class="eyebrow">SIAP DINIKMATI?</p>
+            <h2>Keranjang <em>kamu.</em></h2>
+          </div>
+          <button type="button" id="clear-cart-btn" class="secondary-btn">Kosongkan keranjang</button>
+        </div>
+
+        <div class="cart-card">
+          <div id="cart-items"></div>
+          <div class="cart-total-row">
+            <span>Total harga</span>
+            <strong id="cart-total">Rp 0</strong>
+          </div>
+        </div>
+
+        <form id="checkout-form" class="checkout-card">
           <h3>Detail pemesanan</h3>
+
           <label for="customer-name">Nama pemesan</label>
-          <div class="form-group">
-  <label for="customer-whatsapp">
-    Nomor WhatsApp
-  </label>
-  <input
-    type="tel"
-    id="customer-whatsapp"
-    name="customer-whatsapp"
-    placeholder="Contoh: 6281234567890"
-    required
-    inputmode="numeric"
-  >
-</div>
-          <input id="customer-name" name="customer-name" type="text" placeholder="Nama kamu" required maxlength="60">
-         <label for="order-type">Jenis pesanan</label>
-          <select id="order-type" name="order-type" required>
-          <option value="Dine-in">Makan di tempat</option>
-          <option value="Takeaway">Bungkus / Bawa Pulang</option>
-        </select>
+          <input type="text" id="customer-name" placeholder="Nama kamu" required>
 
-        <div id="table-number-group">
-          <label for="table-number">Nomor meja</label>
-          <select id="table-number" name="table-number">
-            <option value="">Pilih nomor meja</option>
+          <label for="customer-whatsapp">Nomor WhatsApp</label>
+          <input type="tel" id="customer-whatsapp" placeholder="Contoh: 6281234567890" required>
+
+          <label for="order-type">Jenis pesanan</label>
+          <select id="order-type">
+            <option value="dine_in">Makan di tempat</option>
+            <option value="takeaway">Bungkus / Bawa pulang</option>
           </select>
-        </div>
-          <label for="order-notes">Catatan <span>(opsional)</span></label>
-          <textarea id="order-notes" name="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
-          <button class="whatsapp-button" type="submit"><span>↗</span> Pesan melalui WhatsApp</button>
-          <p class="checkout-hint">Pesanan akan dirangkum di WhatsApp. Periksa kembali lalu tekan tombol kirim di WhatsApp.</p>
-          <p class="config-warning" id="config-warning" hidden>Nomor WhatsApp belum diatur. Buka <code>script.js</code> dan ganti nomor contoh dengan nomor LEX KOPI.</p>
-        </form>
-      </div>
-    </section>
-  </main>
 
-  <footer class="site-footer">
-    <a class="footer-brand" href="#">LEX KOPI<span>®</span></a>
-    <p>Teman baik untuk setiap jeda.</p>
-    <small>© <span id="current-year"></span> LEX KOPI. Dibuat dengan ☕</small>
-  </footer>
+          <label for="table-number">Nomor meja</label>
+          <select id="table-number">
+            <option value="">Pilih nomor meja</option>
+            <option value="Meja 01">Meja 01</option>
+            <option value="Meja 02">Meja 02</option>
+            <option value="Meja 03">Meja 03</option>
+            <option value="Meja 04">Meja 04</option>
+          </select>
+
+          <label for="order-notes">Catatan (opsional)</label>
+          <textarea id="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
+
+          <button type="submit" class="cta-btn">Pesan melalui WhatsApp</button>
+          <p class="helper-text">
+            Pesanan akan dirangkum di WhatsApp. Periksa kembali lalu tekan tombol kirim di WhatsApp.
+          </p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>LEX KOPI</strong>
+      <p>Teman baik untuk setiap jeda.</p>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       3. DASHBOARD ADMIN (RINGKASAN, PRODUK, PESANAN, BUKU PENJUALAN)
+       ========================================================= -->
+  <div id="admin-view" hidden>
+    <main class="admin-container">
+      <header class="admin-header">
+        <div>
+          <h1>LEX <em>KOPI.</em></h1>
+          <p>Admin Control Center</p>
+        </div>
+        <button type="button" class="back-link" data-go-portal>Kembali ke Beranda</button>
+      </header>
+
+      <section id="admin-login" class="admin-panel">
+        <h2>Login Admin</h2>
+        <form id="login-form">
+          <label for="admin-email">Email admin</label>
+          <input id="admin-email" type="email" required>
+
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" required>
+
+          <button type="submit" class="primary-btn">Masuk</button>
+          <p id="login-message"></p>
+        </form>
+      </section>
+
+      <section id="admin-dashboard" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Selamat datang di pengelolaan LEX KOPI.</p>
+          </div>
+          <button type="button" id="admin-logout" class="logout-btn">Keluar</button>
+        </div>
+
+        <nav class="admin-nav">
+          <button type="button" class="nav-btn active" data-page="overview">Ringkasan</button>
+          <button type="button" class="nav-btn" data-page="products">Produk</button>
+          <button type="button" class="nav-btn" data-page="orders">Pesanan</button>
+          <button type="button" class="nav-btn" data-page="sales">Buku Penjualan</button>
+        </nav>
+
+        <!-- Ringkasan -->
+        <section id="page-overview" class="admin-page-section">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>Total Produk</span>
+              <strong id="stat-products">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Total Pesanan</span>
+              <strong id="stat-orders">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Pesanan Menunggu</span>
+              <strong id="stat-pending">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Omzet Selesai</span>
+              <strong id="stat-revenue">Rp0</strong>
+            </article>
+          </div>
+        </section>
+
+        <!-- Produk -->
+        <section id="page-products" class="admin-page-section" hidden>
+          <div class="section-heading">
+            <div>
+              <h2>Kelola Produk</h2>
+              <p>Tambah dan atur menu LEX KOPI.</p>
+            </div>
+          </div>
+
+          <form id="product-form" class="admin-panel">
+            <h3 id="product-form-title">Tambah Produk</h3>
+            <input type="hidden" id="product-id">
+
+            <label for="product-name">Nama Produk</label>
+            <input id="product-name" required>
+
+            <label for="product-price">Harga (Rp)</label>
+            <input id="product-price" type="number" min="0" required>
+
+            <label for="product-category">Kategori</label>
+            <input id="product-category" required placeholder="Coffee / Non-coffee / Snack">
+
+            <label for="product-stock">Stok</label>
+            <input id="product-stock" type="number" min="0" step="1" required>
+
+            <label for="product-image">Foto Produk</label>
+            <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp">
+
+            <label for="product-description">Deskripsi</label>
+            <textarea id="product-description" rows="3"></textarea>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn" id="save-product">Simpan Produk</button>
+              <button type="button" id="cancel-edit" class="secondary-btn" hidden>Batal</button>
+            </div>
+            <p id="product-message"></p>
+          </form>
+
+          <div class="admin-panel">
+            <h3>Daftar Produk</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Kategori</th>
+                    <th>Stok</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="product-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pesanan -->
+        <section id="page-orders" class="admin-page-section" hidden>
+          <div class="section-heading">
+            <div>
+              <h2>Pesanan Pelanggan</h2>
+              <p>Periksa transaksi yang masuk.</p>
+            </div>
+            <button type="button" id="refresh-orders" class="secondary-btn">Muat ulang</button>
+          </div>
+
+          <div class="admin-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Pelanggan</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Waktu</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="order-list"></tbody>
+              </table>
+            </div>
+            <p id="order-message"></p>
+          </div>
+        </section>
+
+        <!-- Buku Penjualan -->
+        <section id="page-sales" class="admin-page-section" hidden>
+          <div class="section-heading">
+            <div>
+              <h2>Buku Penjualan Harian</h2>
+              <p>Rekap penjualan, modal otomatis, dan riwayat transaksi.</p>
+            </div>
+            <button type="button" id="print-sales-report" class="secondary-btn" onclick="window.print()">Cetak laporan</button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>Total penjualan</span>
+              <strong id="sales-total">Rp0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Total pengeluaran</span>
+              <strong id="expense-total">Rp0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Selisih penjualan</span>
+              <strong id="sales-profit">Rp0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Jumlah transaksi</span>
+              <strong id="sales-count">0</strong>
+            </article>
+          </div>
+
+          <div class="admin-panel">
+            <h3>Riwayat transaksi</h3>
+            <label for="sales-filter-date">Lihat laporan tanggal</label>
+            <input type="date" id="sales-filter-date">
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Pesanan</th>
+                    <th>Jenis</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-history"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <h3>Riwayat pengeluaran otomatis</h3>
+            <div id="expense-history"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Logika Perpindahan 3 Bagian -->
+  <script>
+    const homePortal = document.getElementById("home-portal");
+    const customerView = document.getElementById("customer-view");
+    const adminView = document.getElementById("admin-view");
+
+    function showSection(target) {
+      homePortal.hidden = target !== "portal";
+      customerView.hidden = target !== "customer";
+      adminView.hidden = target !== "admin";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("enter-customer-btn")?.addEventListener("click", () => {
+      showSection("customer");
+    });
+
+    document.getElementById("enter-admin-btn")?.addEventListener("click", async () => {
+      showSection("admin");
+      if (typeof window.refreshSalesReport === "function") {
+        await window.refreshSalesReport();
+      }
+    });
+
+    document.querySelectorAll("[data-go-portal]").forEach(btn => {
+      btn.addEventListener("click", () => showSection("portal"));
+    });
+
+    document.querySelectorAll("[data-go-admin]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        showSection("admin");
+        if (typeof window.refreshSalesReport === "function") {
+          await window.refreshSalesReport();
+        }
+      });
+    });
+  </script>
 
   <script type="module" src="script.js"></script>
   <script type="module" src="sales.js"></script>
+  <script type="module" src="admin.js"></script>
 </body>
 </html>
