@@ -26,13 +26,15 @@ async function loadProducts() {
 
   if (error) {
     console.error("Gagal mengambil produk:", error);
-    document.getElementById("empty-state").textContent =
-      "Menu gagal dimuat. Silakan coba lagi.";
-    document.getElementById("empty-state").hidden = false;
+    const emptyEl = document.getElementById("empty-state");
+    if (emptyEl) {
+      emptyEl.textContent = "Menu gagal dimuat. Silakan coba lagi.";
+      emptyEl.hidden = false;
+    }
     return;
   }
 
-  products = data.map(product => ({
+  products = (data || []).map(product => ({
     ...product,
     image: product.image_url,
     drink: "#986448",
@@ -52,7 +54,11 @@ const cartItems = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 
 function rupiah(value) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(Number(value) || 0);
 }
 
 function visualFor(product) {
@@ -69,7 +75,8 @@ function visualFor(product) {
 }
 
 function renderProducts() {
-  const query = searchInput.value.trim().toLocaleLowerCase("id-ID");
+  if (!productGrid) return;
+  const query = (searchInput?.value || "").trim().toLocaleLowerCase("id-ID");
 
   const filtered = products.filter(product =>
     (activeCategory === "Semua" || product.category === activeCategory) &&
@@ -118,19 +125,25 @@ function renderProducts() {
     `;
   }).join("");
 
-  emptyState.hidden = filtered.length > 0;
+  if (emptyState) {
+    emptyState.hidden = filtered.length > 0;
+  }
 }
 
 function renderCart() {
+  if (!cartItems || !cartTotal) return;
+
   const entries = [...cart.entries()];
   const itemCount = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
   const total = entries.reduce((sum, [id, quantity]) => {
     const product = products.find(item => item.id === id);
-    return sum + product.price * quantity;
+    return sum + (product ? product.price * quantity : 0);
   }, 0);
 
-  document.getElementById("header-cart-count").textContent = itemCount;
-  document.getElementById("cart-count-label").textContent = `${itemCount} item`;
+  const headerCount = document.getElementById("header-cart-count");
+  const cartLabel = document.getElementById("cart-count-label");
+  if (headerCount) headerCount.textContent = itemCount;
+  if (cartLabel) cartLabel.textContent = `${itemCount} item`;
   cartTotal.textContent = rupiah(total);
 
   if (entries.length === 0) {
@@ -140,6 +153,7 @@ function renderCart() {
 
   cartItems.innerHTML = entries.map(([id, quantity]) => {
     const product = products.find(item => item.id === id);
+    if (!product) return "";
     const stock = Number(product.stock) || 0;
 
     return `<div class="cart-row">
@@ -165,13 +179,12 @@ function renderCart() {
   }).join("");
 }
 
-productGrid.addEventListener("click", event => {
+productGrid?.addEventListener("click", event => {
   const button = event.target.closest("[data-add]");
   if (!button) return;
 
   const id = Number(button.dataset.add);
   const product = products.find(item => item.id === id);
-
   if (!product) return;
 
   const stock = Number(product.stock) || 0;
@@ -187,13 +200,12 @@ productGrid.addEventListener("click", event => {
   renderProducts();
 });
 
-cartItems.addEventListener("click", event => {
+cartItems?.addEventListener("click", event => {
   const button = event.target.closest("[data-change]");
   if (!button) return;
 
   const id = Number(button.dataset.change);
   const product = products.find(item => item.id === id);
-
   if (!product) return;
 
   const currentQuantity = cart.get(id) || 0;
@@ -216,16 +228,19 @@ cartItems.addEventListener("click", event => {
   renderProducts();
 });
 
-document.getElementById("filter-list").addEventListener("click", event => {
+document.getElementById("filter-list")?.addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
   activeCategory = button.dataset.category;
-  document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("active", item === button));
+  document.querySelectorAll(".filter-button").forEach(item =>
+    item.classList.toggle("active", item === button)
+  );
   renderProducts();
 });
-searchInput.addEventListener("input", renderProducts);
 
-document.getElementById("clear-cart").addEventListener("click", () => {
+searchInput?.addEventListener("input", renderProducts);
+
+document.getElementById("clear-cart")?.addEventListener("click", () => {
   cart.clear();
   renderCart();
 });
@@ -234,19 +249,18 @@ const orderTypeSelect = document.getElementById("order-type");
 const tableNumberSelect = document.getElementById("table-number");
 const tableNumberGroup = document.getElementById("table-number-group");
 
-// Membuat pilihan Meja 01 sampai Meja 100 secara otomatis.
-for (let i = 1; i <= 100; i++) {
-  const number = String(i).padStart(2, "0");
-  const option = document.createElement("option");
-
-  option.value = `Meja ${number}`;
-  option.textContent = `Meja ${number}`;
-
-  tableNumberSelect.appendChild(option);
+if (tableNumberSelect) {
+  for (let i = 1; i <= 100; i++) {
+    const number = String(i).padStart(2, "0");
+    const option = document.createElement("option");
+    option.value = `Meja ${number}`;
+    option.textContent = `Meja ${number}`;
+    tableNumberSelect.appendChild(option);
+  }
 }
 
-// Menampilkan nomor meja hanya untuk pesanan dine-in.
 function updateOrderType() {
+  if (!orderTypeSelect || !tableNumberGroup || !tableNumberSelect) return;
   const isDineIn = orderTypeSelect.value === "Dine-in";
 
   tableNumberGroup.hidden = !isDineIn;
@@ -257,17 +271,16 @@ function updateOrderType() {
   }
 }
 
-orderTypeSelect.addEventListener("change", updateOrderType);
+orderTypeSelect?.addEventListener("change", updateOrderType);
 updateOrderType();
 
-// Simpan pesanan & rincian item ke Supabase sebelum buka WhatsApp
 async function simpanPesananKeSupabase({ customerName, whatsapp, dbOrderType, tableNumber, notes, total, entries }) {
   const { data: createdOrder, error: orderError } = await supabase
     .from("orders")
     .insert({
       customer_name: customerName,
       whatsapp: whatsapp || "-",
-      order_type: dbOrderType, // 'dine_in' atau 'takeaway'
+      order_type: dbOrderType,
       table_number: dbOrderType === "dine_in" ? tableNumber : null,
       notes: notes || null,
       subtotal: total,
@@ -306,51 +319,47 @@ async function simpanPesananKeSupabase({ customerName, whatsapp, dbOrderType, ta
   return createdOrder.id;
 }
 
-// Memproses pesanan ke Supabase lalu ke WhatsApp.
 document.getElementById("checkout-form")
-  .addEventListener("submit", async event => {
+  ?.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (cart.size === 0) {
       alert("Keranjang masih kosong. Tambahkan menu terlebih dahulu.");
-      document.getElementById("menu").scrollIntoView({
+      document.getElementById("menu")?.scrollIntoView({
         behavior: "smooth"
       });
       return;
     }
 
-    const customerName = document
-      .getElementById("customer-name").value.trim();
-
+    const customerName = document.getElementById("customer-name")?.value.trim() || "";
     const whatsappInput = document.getElementById("customer-whatsapp")?.value.trim() || "-";
-    const orderType = orderTypeSelect.value;
+    const orderType = orderTypeSelect?.value || "Dine-in";
     const dbOrderType = orderType === "Dine-in" ? "dine_in" : "takeaway";
-    const tableNumber = tableNumberSelect.value;
-    const notes = document
-      .getElementById("order-notes").value.trim();
+    const tableNumber = tableNumberSelect?.value || "";
+    const notes = document.getElementById("order-notes")?.value.trim() || "";
 
     if (!customerName) {
-      document.getElementById("customer-name").focus();
+      document.getElementById("customer-name")?.focus();
       return;
     }
 
     if (orderType === "Dine-in" && !tableNumber) {
       alert("Silakan pilih nomor meja terlebih dahulu.");
-      tableNumberSelect.focus();
+      tableNumberSelect?.focus();
       return;
     }
 
     if (!/^\d{8,15}$/.test(WHATSAPP_NUMBER)) {
-      document.getElementById("config-warning").hidden = false;
+      const warn = document.getElementById("config-warning");
+      if (warn) warn.hidden = false;
       alert("Nomor WhatsApp tidak valid. Periksa kembali nomor kedai.");
       return;
     }
 
     const entries = [...cart.entries()];
-
     const total = entries.reduce((sum, [id, quantity]) => {
       const product = products.find(item => item.id === id);
-      return sum + product.price * quantity;
+      return sum + (product ? product.price * quantity : 0);
     }, 0);
 
     const submitBtn = event.target.querySelector('button[type="submit"]');
@@ -369,7 +378,7 @@ document.getElementById("checkout-form")
         total,
         entries
       });
-      
+
       if (typeof window.refreshSalesReport === "function") {
         await window.refreshSalesReport();
       }
@@ -414,8 +423,15 @@ document.getElementById("checkout-form")
         encodeURIComponent(lines.join("\n"))
       }`;
 
+    cart.clear();
+    renderCart();
+    renderProducts();
     window.open(url, "_blank", "noopener,noreferrer");
   });
 
-document.getElementById("current-year").textContent = new Date().getFullYear();
+const yearEl = document.getElementById("current-year");
+if (yearEl) {
+  yearEl.textContent = new Date().getFullYear();
+}
+
 loadProducts();
