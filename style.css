@@ -261,6 +261,7 @@ h3 em {
 /* ===========================
    MAIN CONTAINER & SECTIONS
    =========================== */
+main,
 #customer-view main {
   max-width: 1080px;
   margin: 0 auto;
