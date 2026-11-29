@@ -22,11 +22,15 @@
     <section id="admin-login" class="admin-panel">
       <h2>Login Admin</h2>
       <form id="login-form">
-        <label>Email admin</label>
-        <input id="admin-email" type="email" required>
+        <div class="form-group">
+          <label for="admin-email">Email admin</label>
+          <input id="admin-email" type="email" required>
+        </div>
 
-        <label>Password</label>
-        <input id="admin-password" type="password" required>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" required>
+        </div>
 
         <button type="submit" class="primary-btn">Masuk</button>
         <p id="login-message"></p>
@@ -39,14 +43,14 @@
           <h2>Dashboard</h2>
           <p>Selamat datang di pengelolaan LEX KOPI.</p>
         </div>
-        <button id="admin-logout" class="logout-btn">Keluar</button>
+        <button type="button" id="admin-logout" class="logout-btn">Keluar</button>
       </div>
 
       <nav class="admin-nav">
-        <button class="nav-btn active" data-page="overview">Ringkasan</button>
-        <button class="nav-btn" data-page="products">Produk</button>
-        <button class="nav-btn" data-page="orders">Pesanan</button>
-        <button class="nav-btn" data-page="sales">Buku Penjualan</button>
+        <button type="button" class="nav-btn active" data-page="overview">Ringkasan</button>
+        <button type="button" class="nav-btn" data-page="products">Produk</button>
+        <button type="button" class="nav-btn" data-page="orders">Pesanan</button>
+        <button type="button" class="nav-btn" data-page="sales">Buku Penjualan</button>
       </nav>
 
       <section id="page-overview" class="admin-page-section">
@@ -82,23 +86,35 @@
           <h3 id="product-form-title">Tambah Produk</h3>
           <input type="hidden" id="product-id">
 
-          <label>Nama Produk</label>
-          <input id="product-name" required>
+          <div class="form-group">
+            <label for="product-name">Nama Produk</label>
+            <input id="product-name" required>
+          </div>
 
-          <label>Harga (Rp)</label>
-          <input id="product-price" type="number" min="0" required>
+          <div class="form-group">
+            <label for="product-price">Harga (Rp)</label>
+            <input id="product-price" type="number" min="0" required>
+          </div>
 
-          <label>Kategori</label>
-          <input id="product-category" required placeholder="Coffee / Non-coffee / Snack">
+          <div class="form-group">
+            <label for="product-category">Kategori</label>
+            <input id="product-category" required placeholder="Coffee / Non-coffee / Snack">
+          </div>
 
-          <label>Stok</label>
-          <input id="product-stock" type="number" min="0" step="1" required>
+          <div class="form-group">
+            <label for="product-stock">Stok</label>
+            <input id="product-stock" type="number" min="0" step="1" required>
+          </div>
 
-          <label>Foto Produk</label>
-          <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp">
+          <div class="form-group">
+            <label for="product-image">Foto Produk</label>
+            <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp">
+          </div>
 
-          <label>Deskripsi</label>
-          <textarea id="product-description" rows="3"></textarea>
+          <div class="form-group">
+            <label for="product-description">Deskripsi</label>
+            <textarea id="product-description" rows="3"></textarea>
+          </div>
 
           <div class="form-actions">
             <button type="submit" class="primary-btn" id="save-product">
@@ -136,7 +152,7 @@
             <h2>Pesanan Pelanggan</h2>
             <p>Periksa transaksi yang masuk.</p>
           </div>
-          <button id="refresh-orders" class="secondary-btn">Muat ulang</button>
+          <button type="button" id="refresh-orders" class="secondary-btn">Muat ulang</button>
         </div>
 
         <div class="admin-panel">
@@ -189,8 +205,10 @@
 
         <div class="admin-panel">
           <h3>Riwayat transaksi</h3>
-          <label for="sales-filter-date">Lihat laporan tanggal</label>
-          <input type="date" id="sales-filter-date">
+          <div class="form-group">
+            <label for="sales-filter-date">Lihat laporan tanggal</label>
+            <input type="date" id="sales-filter-date">
+          </div>
 
           <div class="table-wrap">
             <table>
