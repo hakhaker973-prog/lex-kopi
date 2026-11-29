@@ -702,3 +702,10 @@ textarea:focus {
   font-size: 0.88rem;
   color: rgba(246, 242, 232, 0.78);
 }
+
+.portal-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
