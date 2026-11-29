@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LEX KOPI | Coffee & More</title>
+  <title>LEX KOPI | Coffee &amp; More</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,9 +15,23 @@
 <body>
 
   <!-- =========================================================
-       1. DASHBOARD UTAMA (PORTAL PILIHAN PEMESAN & ADMIN)
+       1. DASHBOARD UTAMA (PORTAL PEMESAN & ADMIN + VIDEO BG)
        ========================================================= -->
   <section id="home-portal" class="portal-section">
+    <video
+      id="portal-bg-video"
+      class="portal-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+    >
+      <source src="assets/lex-kopi-bg.mp4" type="video/mp4">
+    </video>
+    <div class="portal-overlay" aria-hidden="true"></div>
+
     <div class="portal-card">
       <p class="eyebrow">GOOD COFFEE, GOOD MOOD</p>
       <h1>Temukan jeda favoritmu di <em>LEX KOPI.</em></h1>
@@ -53,16 +67,16 @@
         <button type="button" class="nav-link-btn" data-go-portal>Beranda</button>
         <a href="#tentang">Tentang</a>
         <a href="#menu">Menu</a>
-        <a href="#keranjang">Keranjang</a>
+        <a href="#keranjang">Keranjang (<span id="header-cart-count">0</span>)</a>
         <button type="button" class="nav-link-btn" data-go-admin>Admin</button>
       </nav>
     </header>
 
     <main>
-     <!-- Tentang Kedai Kopi -->
+      <!-- Tentang Kedai Kopi -->
       <section id="tentang" class="about-section">
         <div class="about-inner">
-          <span class="eyebrow">CERITA LEX KOPI</span>
+          <p class="eyebrow">CERITA LEX KOPI</p>
           <h2>Sederhana dalam gaya, <em>istimewa dalam rasa.</em></h2>
           <p class="about-copy">
             LEX KOPI hadir untuk menemani momen kecil yang berarti. Pilih minuman favoritmu,
@@ -70,7 +84,7 @@
           </p>
         </div>
       </section>
-      
+
       <!-- Menu -->
       <section id="menu" class="menu-section">
         <p class="eyebrow">PILIHAN HARI INI</p>
@@ -78,15 +92,16 @@
         <p>Temukan minuman yang pas untuk mood kamu.</p>
 
         <div class="menu-toolbar">
-          <input type="search" id="search-menu" placeholder="Cari menu...">
-          <div class="category-filters" id="category-filters">
-            <button type="button" class="filter-btn active" data-category="all">Semua</button>
-            <button type="button" class="filter-btn" data-category="Coffee">Coffee</button>
-            <button type="button" class="filter-btn" data-category="Non-Coffee">Non-Coffee</button>
-            <button type="button" class="filter-btn" data-category="Snack">Snack</button>
+          <input type="search" id="search-input" placeholder="Cari menu...">
+          <div id="filter-list" class="category-filters">
+            <button type="button" class="filter-button active" data-category="Semua">Semua</button>
+            <button type="button" class="filter-button" data-category="Coffee">Coffee</button>
+            <button type="button" class="filter-button" data-category="Non-Coffee">Non-Coffee</button>
+            <button type="button" class="filter-button" data-category="Snack">Snack</button>
           </div>
         </div>
 
+        <p id="empty-state" class="helper-text" hidden>Menu tidak ditemukan.</p>
         <div id="product-grid" class="menu-grid"></div>
       </section>
 
@@ -97,10 +112,14 @@
             <p class="eyebrow">SIAP DINIKMATI?</p>
             <h2>Keranjang <em>kamu.</em></h2>
           </div>
-          <button type="button" id="clear-cart-btn" class="secondary-btn">Kosongkan keranjang</button>
+          <button type="button" id="clear-cart" class="secondary-btn">Kosongkan keranjang</button>
         </div>
 
         <div class="cart-card">
+          <div class="cart-header" style="margin-bottom: 10px;">
+            <strong>Pesanan</strong>
+            <span id="cart-count-label">0 item</span>
+          </div>
           <div id="cart-items"></div>
           <div class="cart-total-row">
             <span>Total harga</span>
@@ -141,6 +160,10 @@
             <textarea id="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
           </div>
 
+          <p id="config-warning" class="helper-text" hidden>
+            Nomor WhatsApp kedai belum dikonfigurasi dengan benar.
+          </p>
+
           <button type="submit" class="cta-btn">Pesan melalui WhatsApp</button>
           <p class="helper-text">
             Pesanan akan dirangkum di WhatsApp. Periksa kembali lalu tekan tombol kirim di WhatsApp.
@@ -151,7 +174,7 @@
 
     <footer class="site-footer">
       <strong>LEX KOPI</strong>
-      <p>Teman baik untuk setiap jeda.</p>
+      <p>Teman baik untuk setiap jeda. &copy; <span id="current-year">2026</span></p>
     </footer>
   </div>
 
@@ -171,11 +194,15 @@
       <section id="admin-login" class="admin-panel">
         <h2>Login Admin</h2>
         <form id="login-form">
-          <label for="admin-email">Email admin</label>
-          <input id="admin-email" type="email" required>
+          <div class="form-group">
+            <label for="admin-email">Email admin</label>
+            <input id="admin-email" type="email" required>
+          </div>
 
-          <label for="admin-password">Password</label>
-          <input id="admin-password" type="password" required>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" required>
+          </div>
 
           <button type="submit" class="primary-btn">Masuk</button>
           <p id="login-message"></p>
@@ -233,23 +260,35 @@
             <h3 id="product-form-title">Tambah Produk</h3>
             <input type="hidden" id="product-id">
 
-            <label for="product-name">Nama Produk</label>
-            <input id="product-name" required>
+            <div class="form-group">
+              <label for="product-name">Nama Produk</label>
+              <input id="product-name" required>
+            </div>
 
-            <label for="product-price">Harga (Rp)</label>
-            <input id="product-price" type="number" min="0" required>
+            <div class="form-group">
+              <label for="product-price">Harga (Rp)</label>
+              <input id="product-price" type="number" min="0" required>
+            </div>
 
-            <label for="product-category">Kategori</label>
-            <input id="product-category" required placeholder="Coffee / Non-coffee / Snack">
+            <div class="form-group">
+              <label for="product-category">Kategori</label>
+              <input id="product-category" required placeholder="Coffee / Non-coffee / Snack">
+            </div>
 
-            <label for="product-stock">Stok</label>
-            <input id="product-stock" type="number" min="0" step="1" required>
+            <div class="form-group">
+              <label for="product-stock">Stok</label>
+              <input id="product-stock" type="number" min="0" step="1" required>
+            </div>
 
-            <label for="product-image">Foto Produk</label>
-            <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="form-group">
+              <label for="product-image">Foto Produk</label>
+              <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp">
+            </div>
 
-            <label for="product-description">Deskripsi</label>
-            <textarea id="product-description" rows="3"></textarea>
+            <div class="form-group">
+              <label for="product-description">Deskripsi</label>
+              <textarea id="product-description" rows="3"></textarea>
+            </div>
 
             <div class="form-actions">
               <button type="submit" class="primary-btn" id="save-product">Simpan Produk</button>
@@ -338,8 +377,10 @@
 
           <div class="admin-panel">
             <h3>Riwayat transaksi</h3>
-            <label for="sales-filter-date">Lihat laporan tanggal</label>
-            <input type="date" id="sales-filter-date">
+            <div class="form-group">
+              <label for="sales-filter-date">Lihat laporan tanggal</label>
+              <input type="date" id="sales-filter-date">
+            </div>
 
             <div class="table-wrap">
               <table>
@@ -367,16 +408,26 @@
     </main>
   </div>
 
-  <!-- Logika Perpindahan 3 Bagian -->
+  <!-- Logika Perpindahan 3 Bagian + Kontrol Video Portal -->
   <script>
     const homePortal = document.getElementById("home-portal");
     const customerView = document.getElementById("customer-view");
     const adminView = document.getElementById("admin-view");
+    const portalVideo = document.getElementById("portal-bg-video");
 
     function showSection(target) {
       homePortal.hidden = target !== "portal";
       customerView.hidden = target !== "customer";
       adminView.hidden = target !== "admin";
+
+      if (portalVideo) {
+        if (target === "portal") {
+          portalVideo.play().catch(() => {});
+        } else {
+          portalVideo.pause();
+        }
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
