@@ -59,16 +59,18 @@
     </header>
 
     <main>
-      <!-- Tentang Kedai Kopi -->
+     <!-- Tentang Kedai Kopi -->
       <section id="tentang" class="about-section">
-        <p class="eyebrow">CERITA LEX KOPI</p>
-        <h2>Sederhana dalam gaya, <em>istimewa dalam rasa.</em></h2>
-        <p>
-          LEX KOPI hadir untuk menemani momen kecil yang berarti. Pilih minuman favoritmu,
-          pesan dengan mudah, lalu nikmati harimu.
-        </p>
+        <div class="about-inner">
+          <span class="eyebrow">CERITA LEX KOPI</span>
+          <h2>Sederhana dalam gaya, <em>istimewa dalam rasa.</em></h2>
+          <p class="about-copy">
+            LEX KOPI hadir untuk menemani momen kecil yang berarti. Pilih minuman favoritmu,
+            pesan dengan mudah, lalu nikmati harimu.
+          </p>
+        </div>
       </section>
-
+      
       <!-- Menu -->
       <section id="menu" class="menu-section">
         <p class="eyebrow">PILIHAN HARI INI</p>
@@ -109,29 +111,35 @@
         <form id="checkout-form" class="checkout-card">
           <h3>Detail pemesanan</h3>
 
-          <label for="customer-name">Nama pemesan</label>
-          <input type="text" id="customer-name" placeholder="Nama kamu" required>
+          <div class="form-group">
+            <label for="customer-name">Nama pemesan</label>
+            <input type="text" id="customer-name" placeholder="Nama kamu" required>
+          </div>
 
-          <label for="customer-whatsapp">Nomor WhatsApp</label>
-          <input type="tel" id="customer-whatsapp" placeholder="Contoh: 6281234567890" required>
+          <div class="form-group">
+            <label for="customer-whatsapp">Nomor WhatsApp</label>
+            <input type="tel" id="customer-whatsapp" placeholder="Contoh: 6281234567890" required>
+          </div>
 
-          <label for="order-type">Jenis pesanan</label>
-          <select id="order-type">
-            <option value="dine_in">Makan di tempat</option>
-            <option value="takeaway">Bungkus / Bawa pulang</option>
-          </select>
+          <div class="form-group">
+            <label for="order-type">Jenis pesanan</label>
+            <select id="order-type">
+              <option value="Dine-in">Makan di tempat</option>
+              <option value="Takeaway">Bungkus / Bawa pulang</option>
+            </select>
+          </div>
 
-          <label for="table-number">Nomor meja</label>
-          <select id="table-number">
-            <option value="">Pilih nomor meja</option>
-            <option value="Meja 01">Meja 01</option>
-            <option value="Meja 02">Meja 02</option>
-            <option value="Meja 03">Meja 03</option>
-            <option value="Meja 04">Meja 04</option>
-          </select>
+          <div class="form-group" id="table-number-group">
+            <label for="table-number">Nomor meja</label>
+            <select id="table-number">
+              <option value="">Pilih nomor meja</option>
+            </select>
+          </div>
 
-          <label for="order-notes">Catatan (opsional)</label>
-          <textarea id="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
+          <div class="form-group">
+            <label for="order-notes">Catatan (opsional)</label>
+            <textarea id="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
+          </div>
 
           <button type="submit" class="cta-btn">Pesan melalui WhatsApp</button>
           <p class="helper-text">
