@@ -35,13 +35,20 @@ html {
 body {
   margin: 0;
   overflow-x: clip;
-  background-color: #f4efe3;
+  background-color: #efe8d8;
   background-image:
-    radial-gradient(circle at 10% 6%, rgba(182, 118, 67, 0.16), transparent 34%),
-    radial-gradient(circle at 90% 14%, rgba(33, 66, 45, 0.13), transparent 38%),
-    radial-gradient(circle at 22% 55%, rgba(182, 118, 67, 0.10), transparent 42%),
-    radial-gradient(rgba(33, 66, 45, 0.08) 1px, transparent 1px);
-  background-size: auto, auto, auto, 22px 22px;
+    radial-gradient(circle at 8% 4%, rgba(182, 118, 67, 0.24), transparent 36%),
+    radial-gradient(circle at 92% 12%, rgba(33, 66, 45, 0.20), transparent 40%),
+    radial-gradient(circle at 50% 48%, rgba(255, 250, 240, 0.55), transparent 58%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(182, 118, 67, 0.045) 0px,
+      rgba(182, 118, 67, 0.045) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2321422d' stroke-opacity='0.065' stroke-width='1.1'%3E%3Cpath d='M18 24c4-5 11-5 15 0-4 5-11 5-15 0z'/%3E%3Cpath d='M21 24c3-1.5 6-1.5 9 0'/%3E%3Ccircle cx='72' cy='68' r='8'/%3E%3Cpath d='M67 64c3 3 7 5 10 8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, auto, auto, 96px 96px;
   color: var(--ink);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
