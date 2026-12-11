@@ -127,6 +127,30 @@
         </div>
 
         <div class="form-group">
+          <label for="payment-method">Metode pembayaran</label>
+          <select id="payment-method" name="payment_method">
+            <option value="Tunai">Tunai (Bayar di kasir)</option>
+            <option value="QRIS">QRIS (Scan kode QR)</option>
+          </select>
+        </div>
+
+        <div id="qris-box" class="qris-panel" hidden>
+          <p><strong>Scan QRIS LEX KOPI</strong></p>
+          <p class="helper-text">
+            Total yang harus dibayar: <strong id="qris-amount">Rp 0</strong>
+          </p>
+          <img
+            src="https://xplpfjtmjlkqlpsfwuei.supabase.co/storage/v1/object/public/foto-product-lex-kopi/WhatsApp%20Image%202026-12-11%20at%2019.48.25.jpeg"
+            alt="Kode QRIS LEX KOPI"
+            class="qris-image"
+            style="max-width: 220px; width: 100%; height: auto; border-radius: 12px; display: block; margin: 10px 0;"
+          >
+          <p class="helper-text">
+            Setelah membayar via QRIS, lanjutkan klik tombol <strong>Pesan melalui WhatsApp</strong> agar pesanan tercatat.
+          </p>
+        </div>
+        
+        <div class="form-group">
           <label for="order-notes">Catatan (opsional)</label>
           <textarea id="order-notes" rows="3" placeholder="Contoh: gula sedikit, es dipisah..."></textarea>
         </div>
