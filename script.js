@@ -53,12 +53,29 @@ const emptyState = document.getElementById("empty-state");
 const cartItems = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 
+const paymentMethodSelect = document.getElementById("payment-method");
+const qrisBox = document.getElementById("qris-box");
+const qrisAmount = document.getElementById("qris-amount");
+
 function rupiah(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0
   }).format(Number(value) || 0);
+}
+
+function syncQrisDisplay(currentTotalText) {
+  if (!paymentMethodSelect || !qrisBox) return;
+
+  const isQris = paymentMethodSelect.value === "QRIS";
+  qrisBox.hidden = !isQris;
+  qrisBox.style.display = isQris ? "block" : "none";
+
+  if (isQris && qrisAmount) {
+    qrisAmount.textContent =
+      currentTotalText || cartTotal?.textContent.trim() || "Rp 0";
+  }
 }
 
 function visualFor(product) {
@@ -140,11 +157,13 @@ function renderCart() {
     return sum + (product ? product.price * quantity : 0);
   }, 0);
 
+  const formattedTotal = rupiah(total);
   const headerCount = document.getElementById("header-cart-count");
   const cartLabel = document.getElementById("cart-count-label");
   if (headerCount) headerCount.textContent = itemCount;
   if (cartLabel) cartLabel.textContent = `${itemCount} item`;
-  cartTotal.textContent = rupiah(total);
+  cartTotal.textContent = formattedTotal;
+  syncQrisDisplay(formattedTotal);
 
   if (entries.length === 0) {
     cartItems.innerHTML = `<div class="cart-empty"><span>＋</span><p>Keranjang masih kosong.</p><small>Tambahkan menu favoritmu dari katalog.</small></div>`;
@@ -178,6 +197,10 @@ function renderCart() {
     </div>`;
   }).join("");
 }
+
+paymentMethodSelect?.addEventListener("change", () => syncQrisDisplay());
+paymentMethodSelect?.addEventListener("input", () => syncQrisDisplay());
+syncQrisDisplay();
 
 productGrid?.addEventListener("click", event => {
   const button = event.target.closest("[data-add]");
@@ -336,6 +359,7 @@ document.getElementById("checkout-form")
     const orderType = orderTypeSelect?.value || "Dine-in";
     const dbOrderType = orderType === "Dine-in" ? "dine_in" : "takeaway";
     const tableNumber = tableNumberSelect?.value || "";
+    const paymentMethod = paymentMethodSelect?.value || "Tunai";
     const notes = document.getElementById("order-notes")?.value.trim() || "";
 
     if (!customerName) {
@@ -402,6 +426,7 @@ document.getElementById("checkout-form")
       ...(orderType === "Dine-in"
         ? [`Nomor meja: ${tableNumber}`]
         : []),
+      `Metode pembayaran: ${paymentMethod === "QRIS" ? "QRIS (Scan kode QR)" : "Tunai (Bayar di kasir)"}`,
       `Nama pemesan: ${customerName}`,
       "",
       "Daftar pesanan:",
