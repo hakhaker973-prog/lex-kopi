@@ -864,3 +864,7 @@ textarea:focus {
   font-size: 0.86rem;
   color: rgba(246, 242, 232, 0.78);
 }
+
+[hidden] {
+  display: none !important;
+}
