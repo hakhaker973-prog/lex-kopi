@@ -868,3 +868,27 @@ textarea:focus {
 [hidden] {
   display: none !important;
 }
+
+/* Memastikan kotak dalam .about-section memakai lebar penuh */
+.about-inner {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Memastikan pembungkus video memenuhi lebar kotak putih */
+.about-media {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: 20px;
+}
+
+/* Memastikan elemen video memenuhi container secara proporsional */
+.about-video {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 520px; /* Batas tinggi agar di layar laptop tidak terlalu panjang ke bawah */
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
+}
