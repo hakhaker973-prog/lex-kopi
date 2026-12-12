@@ -8,14 +8,6 @@ const supabase = createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-/*
-  LEX KOPI — katalog dan keranjang sederhana.
-  PENTING: ganti nomor di bawah dengan nomor WhatsApp LEX KOPI.
-  Gunakan format internasional tanpa tanda +, spasi, atau tanda hubung.
-  Contoh Indonesia: 6281234567890
-*/
-const WHATSAPP_NUMBER = "6282281398048"; // GANTI dengan nomor WhatsApp kedai yang aktif.
-
 let products = [];
 
 async function loadProducts() {
@@ -297,7 +289,18 @@ function updateOrderType() {
 orderTypeSelect?.addEventListener("change", updateOrderType);
 updateOrderType();
 
-async function simpanPesananKeSupabase({ customerName, whatsapp, dbOrderType, tableNumber, notes, total, entries }) {
+async function simpanPesananKeSupabase({
+  customerName,
+  whatsapp,
+  dbOrderType,
+  tableNumber,
+  paymentMethod,
+  notes,
+  total,
+  entries
+}) {
+  const paymentStatus = paymentMethod === "QRIS" ? "menunggu_verifikasi_qris" : "belum_bayar";
+
   const { data: createdOrder, error: orderError } = await supabase
     .from("orders")
     .insert({
@@ -305,6 +308,8 @@ async function simpanPesananKeSupabase({ customerName, whatsapp, dbOrderType, ta
       whatsapp: whatsapp || "-",
       order_type: dbOrderType,
       table_number: dbOrderType === "dine_in" ? tableNumber : null,
+      payment_method: paymentMethod,
+      payment_status: paymentStatus,
       notes: notes || null,
       subtotal: total,
       total: total,
@@ -373,13 +378,6 @@ document.getElementById("checkout-form")
       return;
     }
 
-    if (!/^\d{8,15}$/.test(WHATSAPP_NUMBER)) {
-      const warn = document.getElementById("config-warning");
-      if (warn) warn.hidden = false;
-      alert("Nomor WhatsApp tidak valid. Periksa kembali nomor kedai.");
-      return;
-    }
-
     const entries = [...cart.entries()];
     const total = entries.reduce((sum, [id, quantity]) => {
       const product = products.find(item => item.id === id);
@@ -398,6 +396,7 @@ document.getElementById("checkout-form")
         whatsapp: whatsappInput,
         dbOrderType,
         tableNumber,
+        paymentMethod,
         notes,
         total,
         entries
@@ -415,43 +414,11 @@ document.getElementById("checkout-form")
       if (submitBtn) submitBtn.disabled = false;
     }
 
-    const lines = [
-      `Halo LEX KOPI, saya ingin memesan${orderId ? ` (#${orderId})` : ""}:`,
-      "",
-      `Jenis pesanan: ${
-        orderType === "Dine-in"
-          ? "Makan di tempat (Dine-in)"
-          : "Bungkus / Bawa Pulang (Takeaway)"
-      }`,
-      ...(orderType === "Dine-in"
-        ? [`Nomor meja: ${tableNumber}`]
-        : []),
-      `Metode pembayaran: ${paymentMethod === "QRIS" ? "QRIS (Scan kode QR)" : "Tunai (Bayar di kasir)"}`,
-      `Nama pemesan: ${customerName}`,
-      "",
-      "Daftar pesanan:",
-      ...entries.map(([id, quantity]) => {
-        const product = products.find(item => item.id === id);
-        return `- ${product.name} x${quantity} — ${
-          rupiah(product.price * quantity)
-        }`;
-      }),
-      "",
-      `Total harga: ${rupiah(total)}`,
-      ...(notes ? [`Catatan: ${notes}`] : []),
-      "",
-      "Mohon konfirmasi pesanan saya. Terima kasih!"
-    ];
-
-    const url =
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${
-        encodeURIComponent(lines.join("\n"))
-      }`;
-
+    localStorage.setItem("lex_kopi_last_order_id", String(orderId));
     cart.clear();
     renderCart();
     renderProducts();
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.location.href = `status.html?order_id=${encodeURIComponent(orderId)}`;
   });
 
 const yearEl = document.getElementById("current-year");
