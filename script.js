@@ -276,9 +276,13 @@ if (tableNumberSelect) {
 
 function updateOrderType() {
   if (!orderTypeSelect || !tableNumberGroup || !tableNumberSelect) return;
-  const isDineIn = orderTypeSelect.value === "Dine-in";
+
+  const val = orderTypeSelect.value.toLowerCase();
+  const isDineIn = val === "dine-in" || val === "dine_in" || val.includes("makan");
 
   tableNumberGroup.hidden = !isDineIn;
+  tableNumberGroup.setAttribute("aria-hidden", String(!isDineIn));
+  tableNumberGroup.style.display = isDineIn ? "" : "none";
   tableNumberSelect.required = isDineIn;
 
   if (!isDineIn) {
