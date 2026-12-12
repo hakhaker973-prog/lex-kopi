@@ -443,7 +443,8 @@ $("order-list").addEventListener("click", async event => {
     `Pesanan #${id}\n` +
     `Pelanggan: ${order?.customer_name || "-"}\n` +
     `WhatsApp: ${order?.whatsapp || "-"}\n` +
-    `Jenis: ${order?.order_type || "-"}\n\n` +
+    `Jenis: ${order?.order_type || "-"}\n` +
+    `Pembayaran: ${order?.payment_method || "Tunai"}\n\n` +
     `${details || "Tidak ada rincian produk."}`
   );
 });
