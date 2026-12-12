@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status Pesanan | LEX KOPI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-wrap">
+      <span class="brand-badge">L</span>
+      <div>
+        <strong>LEX KOPI</strong>
+        <small>COFFEE &amp; MORE</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi status pesanan">
+      <a href="index.html">Beranda</a>
+      <a href="pemesan.html">Menu &amp; Pesan</a>
+    </nav>
+  </header>
+
+  <main class="cart-section">
+    <p class="eyebrow">PELACAKAN PESANAN</p>
+    <h2>Status <em>pesanan kamu.</em></h2>
+
+    <form id="lookup-order-form" class="checkout-card" style="margin-bottom: 20px;">
+      <div class="form-group">
+        <label for="order-id-input">ID Pesanan</label>
+        <input type="text" id="order-id-input" placeholder="Masukkan ID pesanan..." required>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" class="cta-btn">Cek status</button>
+        <button type="button" id="refresh-status-btn" class="secondary-btn">Muat ulang</button>
+      </div>
+    </form>
+
+    <div id="order-status-card" class="cart-card">
+      <p id="status-message" class="helper-text">Memuat status pesanan...</p>
+      <div id="order-detail-content" hidden>
+        <p><strong>ID Pesanan:</strong> #<span id="detail-id">-</span></p>
+        <p><strong>Nama Pemesan:</strong> <span id="detail-name">-</span></p>
+        <p><strong>Jenis Pesanan:</strong> <span id="detail-type">-</span></p>
+        <p><strong>Nomor Meja:</strong> <span id="detail-table">-</span></p>
+        <p><strong>Metode Pembayaran:</strong> <span id="detail-payment">-</span></p>
+        <p><strong>Status Pesanan:</strong> <strong id="detail-status">-</strong></p>
+
+        <div id="detail-items" style="margin: 14px 0;"></div>
+
+        <div class="cart-total-row">
+          <span>Total harga</span>
+          <strong id="detail-total">Rp 0</strong>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <strong>LEX KOPI</strong>
+    <p>Teman baik untuk setiap jeda. &copy; <span id="current-year">2026</span></p>
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://xplpfjtmjlkqlpsfwuei.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_R_S9Mq8WwrUsWKYqGu7Yig_IhZ7q0HR";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const params = new URLSearchParams(window.location.search);
+    const initialOrderId = params.get("order_id") || localStorage.getItem("lex_kopi_last_order_id") || "";
+
+    const idInput = document.getElementById("order-id-input");
+    const statusMsg = document.getElementById("status-message");
+    const detailBox = document.getElementById("order-detail-content");
+    const itemsBox = document.getElementById("detail-items");
+
+    function rupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(Number(value) || 0);
+    }
+
+    function formatStatusLabel(status) {
+      const map = {
+        pending: "Menunggu Konfirmasi",
+        processing: "Sedang Diproses",
+        preparing: "Sedang Disiapkan",
+        ready: "Siap Diambil / Diantar",
+        completed: "Selesai",
+        cancelled: "Dibatalkan"
+      };
+      return map[String(status || "").toLowerCase()] || (status || "Menunggu Konfirmasi");
+    }
+
+    async function loadOrderStatus(orderId) {
+      const cleanId = String(orderId || "").trim();
+      if (!cleanId) {
+        detailBox.hidden = true;
+        statusMsg.textContent = "Masukkan ID pesanan untuk melihat status terbaru.";
+        return;
+      }
+
+      idInput.value = cleanId;
+      detailBox.hidden = true;
+      statusMsg.textContent = "Mengambil data pesanan...";
+
+      const { data: order, error: orderErr } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("id", cleanId)
+        .single();
+
+      if (orderErr || !order) {
+        statusMsg.textContent = "Pesanan tidak ditemukan. Periksa kembali ID pesanan kamu.";
+        return;
+      }
+
+      const { data: items } = await supabase
+        .from("order_items")
+        .select("product_name, quantity, price, subtotal")
+        .eq("order_id", order.id);
+
+      document.getElementById("detail-id").textContent = order.id;
+      document.getElementById("detail-name").textContent = order.customer_name || "-";
+      document.getElementById("detail-type").textContent =
+        order.order_type === "dine_in" ? "Makan di tempat (Dine-in)" : "Bungkus / Bawa Pulang (Takeaway)";
+      document.getElementById("detail-table").textContent = order.table_number || "-";
+      document.getElementById("detail-payment").textContent = order.payment_method || "Tunai";
+      document.getElementById("detail-status").textContent = formatStatusLabel(order.status);
+      document.getElementById("detail-total").textContent = rupiah(order.total ?? order.subtotal);
+
+      itemsBox.innerHTML = (items || [])
+        .map(item => `<div>- ${item.product_name} x${item.quantity} (${rupiah(item.subtotal ?? item.price * item.quantity)})</div>`)
+        .join("");
+
+      statusMsg.textContent = "";
+      detailBox.hidden = false;
+    }
+
+    document.getElementById("lookup-order-form")?.addEventListener("submit", e => {
+      e.preventDefault();
+      loadOrderStatus(idInput.value);
+    });
+
+    document.getElementById("refresh-status-btn")?.addEventListener("click", () => {
+      loadOrderStatus(idInput.value || initialOrderId);
+    });
+
+    const yearEl = document.getElementById("current-year");
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+    loadOrderStatus(initialOrderId);
+  </script>
+</body>
+</html>
