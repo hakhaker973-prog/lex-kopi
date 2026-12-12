@@ -892,3 +892,20 @@ textarea:focus {
   display: block;
   border-radius: 16px;
 }
+
+/* Paksa pembungkus .about-section dan isinya selebar penuh seperti .menu-section */
+#tentang.about-section > *,
+.about-section .about-inner,
+.about-section .about-media {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.about-section .about-video {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+}
